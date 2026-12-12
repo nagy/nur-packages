@@ -25,10 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        crate =
-          (flakes.crate or (builtins.getFlake "github:nagy/crate.el"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.crate;
-
         derivation =
           (flakes.derivation or (builtins.getFlake "github:nagy/derivation.el"))
           .packages.${pkgs.stdenv.hostPlatform.system}.derivation;
