@@ -25,13 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        git-bug =
-          (flakes.emacs-git-bug or (builtins.getFlake "github:nagy/emacs-git-bug"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.default.override
-            {
-              emacs = self.emacs;
-            };
-
         ipfs-modes =
           (flakes.emacs-ipfs-modes or (builtins.getFlake "github:nagy/emacs-ipfs-modes"))
           .packages.${pkgs.stdenv.hostPlatform.system}.default.override
