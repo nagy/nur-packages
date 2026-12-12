@@ -1,25 +1,5 @@
 {
   "nodes": {
-    "bruvtab": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796613771,
-        "narHash": "sha256-4LZnS5RtTzKxutVw5+bqAORCzExblCE5XcxCaYP6zRg=",
-        "owner": "pschmitt",
-        "repo": "bruvtab",
-        "rev": "98d9d15ba92e1ba84bf47eaa7230423ac3ae3782",
-        "type": "github"
-      },
-      "original": {
-        "owner": "pschmitt",
-        "repo": "bruvtab",
-        "type": "github"
-      }
-    },
     "crane": {
       "locked": {
         "lastModified": 1793836618,
@@ -155,7 +135,6 @@
     },
     "root": {
       "inputs": {
-        "bruvtab": "bruvtab",
         "dot": "dot",
         "emacs-overlay": "emacs-overlay",
         "flake-parts": "flake-parts",

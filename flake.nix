@@ -44,11 +44,6 @@
     flake = false;
   };
 
-  inputs.bruvtab = {
-    url = "github:pschmitt/bruvtab";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
   outputs =
     inputs@{
       nixpkgs,
