@@ -25,13 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        openstack =
-          (flakes.emacs-openstack-modes or (builtins.getFlake "github:nagy/emacs-openstack-modes"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.default.override
-            {
-              emacs = self.emacs;
-            };
-
         gitlab-modes =
           (flakes.emacs-gitlab-modes or (builtins.getFlake "github:nagy/emacs-gitlab-modes"))
           .packages.${pkgs.stdenv.hostPlatform.system}.default.override
