@@ -1,20 +1,5 @@
 {
   "nodes": {
-    "crane": {
-      "locked": {
-        "lastModified": 1793836618,
-        "narHash": "sha256-TREenflwEjxOSq292FYwbc3kEm7TDRtXCZRNWEdjBmg=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "79fd63528501446749c09f08cad486a58c7d173e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
     "dot": {
       "flake": false,
       "locked": {
@@ -48,33 +33,6 @@
       "original": {
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "jsonrpc-httpproxy": {
-      "inputs": {
-        "crane": "crane",
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "treefmt-nix": [
-          "treefmt-nix"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795278847,
-        "narHash": "sha256-wVqDgqad1KC6tHVcF0VyJBhZy0N3j8AyJpDQaXoy6xI=",
-        "owner": "nagy",
-        "repo": "jsonrpc-httpproxy",
-        "rev": "36be7e06b01e66305fe30b99053a1b8133b8a7d0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nagy",
-        "repo": "jsonrpc-httpproxy",
         "type": "github"
       }
     },
@@ -121,7 +79,6 @@
       "inputs": {
         "dot": "dot",
         "flake-parts": "flake-parts",
-        "jsonrpc-httpproxy": "jsonrpc-httpproxy",
         "nixpkgs": "nixpkgs",
         "nur": "nur",
         "treefmt-nix": "treefmt-nix"

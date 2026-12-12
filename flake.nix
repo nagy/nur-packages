@@ -22,13 +22,6 @@
     inputs.flake-parts.follows = "flake-parts";
   };
 
-  inputs.jsonrpc-httpproxy = {
-    url = "github:nagy/jsonrpc-httpproxy";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
   # Private dotfiles tree.  my-build-env needs it, and the tree is not a
   # flake, so it arrives as a plain source path.
   inputs.dot = {
@@ -104,7 +97,7 @@
               };
               modules = [
                 (import file {
-                  inherit pkgs dot flakes;
+                  inherit pkgs dot;
                   nur = nurPkgs;
                 })
               ];
