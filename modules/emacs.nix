@@ -25,10 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        org-jxl-images =
-          (flakes.org-jxl-images or (builtins.getFlake "github:nagy/org-jxl-images.el"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.org-jxl-images;
-
         go-mod-ts-extras-mode =
           (flakes.go-mod-ts-extras-mode or (builtins.getFlake "github:nagy/go-mod-ts-extras-mode"))
           .packages.${pkgs.stdenv.hostPlatform.system}.go-mod-ts-extras-mode;
