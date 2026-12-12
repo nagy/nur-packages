@@ -25,10 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        derivation =
-          (flakes.derivation or (builtins.getFlake "github:nagy/derivation.el"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.derivation;
-
         toml-ts-cargo-mode =
           (flakes.toml-ts-cargo-mode or (builtins.getFlake "github:nagy/toml-ts-cargo-mode"))
           .packages.${pkgs.stdenv.hostPlatform.system}.toml-ts-cargo-mode;
