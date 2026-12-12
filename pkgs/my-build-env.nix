@@ -8,7 +8,8 @@
   dot,
   # Optional extra NixOS module, for example a host-specific one.
   localModule ? null,
-  # Flake inputs for the modules, for example flakes.emacs-bruvtab.  Empty
+  # Flake inputs for the modules, for example flakes.jsonrpc-httpproxy.
+  # Empty
   # means NIX_PATH-free fallback to builtins.getFlake inside each module.
   flakes ? { },
 }:

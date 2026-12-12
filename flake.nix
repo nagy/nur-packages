@@ -37,10 +37,6 @@
     inputs.flake-parts.follows = "flake-parts";
   };
 
-  # House build/test harness.  It declares no inputs of its own, so a
-  # `follows` here would name nothing.
-  inputs.common.url = "github:nagy/common";
-
   # Private dotfiles tree.  my-build-env needs it, and the tree is not a
   # flake, so it arrives as a plain source path.
   inputs.dot = {
@@ -61,175 +57,12 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  inputs.emacs-bruvtab = {
-    url = "github:nagy/emacs-bruvtab";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.bruvtab.follows = "bruvtab";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-buffer-url = {
-    url = "github:nagy/emacs-buffer-url";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-git-bug = {
-    url = "github:nagy/emacs-git-bug";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-openstack-modes = {
-    url = "github:nagy/emacs-openstack-modes";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-gitlab-modes = {
-    url = "github:nagy/emacs-gitlab-modes";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.buffer-url.follows = "emacs-buffer-url";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-network-modes = {
-    url = "github:nagy/emacs-network-modes";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.org-jxl-images = {
-    url = "github:nagy/org-jxl-images.el";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.go-mod-ts-extras-mode = {
-    url = "github:nagy/go-mod-ts-extras-mode";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
   # crates.io git index for offline cargo lockfile generation.  Branch, not
   # a revision: flake.lock pins the commit.  The tarball is 319 MiB and
   # unpacks to 6.4 GiB, so update this input rarely.
   inputs.crates-io-index = {
     url = "github:rust-lang/crates.io-index";
     flake = false;
-  };
-
-  inputs.gguf = {
-    url = "github:nagy/gguf.el";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.crate = {
-    url = "github:nagy/crate.el";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-    inputs.emacs-list-mode.follows = "emacs-list-mode";
-  };
-
-  inputs.derivation = {
-    url = "github:nagy/derivation.el";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.toml-ts-cargo-mode = {
-    url = "github:nagy/toml-ts-cargo-mode";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-ron-ts-mode = {
-    url = "github:nagy/emacs-ron-ts-mode";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-ipfs-modes = {
-    url = "github:nagy/emacs-ipfs-modes";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-map-extras = {
-    url = "github:nagy/emacs-map-extras";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-ctags-mode = {
-    url = "github:nagy/emacs-ctags-mode";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-list-mode = {
-    url = "github:nagy/emacs-list-mode";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.emacs-pictl = {
-    url = "github:nagy/emacs-pictl";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-    inputs.emacs-list-mode.follows = "emacs-list-mode";
-  };
-
-  inputs.nixos-el = {
-    url = "github:nagy/nixos.el";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
-  inputs.tired = {
-    url = "github:nagy/tired";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.common.follows = "common";
-    inputs.treefmt-nix.follows = "treefmt-nix";
-    inputs.flake-parts.follows = "flake-parts";
   };
 
   outputs =
