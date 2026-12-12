@@ -25,13 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        buffer-url =
-          (flakes.emacs-buffer-url or (builtins.getFlake "github:nagy/emacs-buffer-url"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.default.override
-            {
-              emacs = self.emacs;
-            };
-
         git-bug =
           (flakes.emacs-git-bug or (builtins.getFlake "github:nagy/emacs-git-bug"))
           .packages.${pkgs.stdenv.hostPlatform.system}.default.override
