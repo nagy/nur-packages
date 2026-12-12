@@ -25,13 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        network-modes =
-          (flakes.emacs-network-modes or (builtins.getFlake "github:nagy/emacs-network-modes"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.default.override
-            {
-              emacs = self.emacs;
-            };
-
         org-jxl-images =
           (flakes.org-jxl-images or (builtins.getFlake "github:nagy/org-jxl-images.el"))
           .packages.${pkgs.stdenv.hostPlatform.system}.org-jxl-images;
