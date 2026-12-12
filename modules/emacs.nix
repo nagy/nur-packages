@@ -138,10 +138,6 @@ let
           allowSubstitutes = false;
         };
 
-        magit-difftastic = repo.emacsPackages.magit-difftastic.override {
-          magit = self.magit;
-        };
-
         list-mode =
           (flakes.emacs-list-mode or (builtins.getFlake "github:nagy/emacs-list-mode"))
           .packages.${pkgs.stdenv.hostPlatform.system}.list-mode.override
