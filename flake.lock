@@ -64,22 +64,6 @@
         "type": "github"
       }
     },
-    "crates-io-index": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797023328,
-        "narHash": "sha256-6HdcY7AQ/jymPjbzW2IZ7ms/dlu16kC3Pqd49U7OuTo=",
-        "owner": "rust-lang",
-        "repo": "crates.io-index",
-        "rev": "8e0f81957e51b0c2f93841460d539365d034137f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "rust-lang",
-        "repo": "crates.io-index",
-        "type": "github"
-      }
-    },
     "dot": {
       "flake": false,
       "locked": {
@@ -226,7 +210,6 @@
     "root": {
       "inputs": {
         "bruvtab": "bruvtab",
-        "crates-io-index": "crates-io-index",
         "dot": "dot",
         "emacs-overlay": "emacs-overlay",
         "flake-parts": "flake-parts",
