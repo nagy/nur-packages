@@ -12,6 +12,7 @@ in
   imports = [
     ./ssh.nix
     ./shortcommands_common.nix
+    ./buildenv.nix
   ];
 
   users.users.user = {
