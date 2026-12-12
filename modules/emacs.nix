@@ -21,13 +21,8 @@ let
   emacsPackages = pkgs.emacsPackagesFor emacs;
   customEmacsPackages = emacsPackages.overrideScope (
     self: super:
-    (
-      repo.emacsPackagesForScope self super
-      // {
-
-      }
-      // (builtins.mapAttrs (_name: f: f self super) cfg.extraOverrides)
-    )
+    repo.emacsPackagesForScope self super
+    // (builtins.mapAttrs (_name: f: f self super) cfg.extraOverrides)
   );
   mkDirectoryPackagesValues =
     paths: epkgs:
