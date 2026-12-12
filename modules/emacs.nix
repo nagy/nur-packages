@@ -116,20 +116,6 @@ let
               emacs = self.emacs;
             };
 
-        magit = super.magit.overrideAttrs (
-          {
-            postPatch ? "",
-            ...
-          }:
-          {
-            # needed for magit cherry spinout
-            postPatch = postPatch + ''
-              substituteInPlace lisp/magit-sequence.el \
-                --replace-fail 'magit-perl-executable "perl"' 'magit-perl-executable "${lib.getExe pkgs.perl}"'
-            '';
-          }
-        );
-
         sotlisp = super.sotlisp.overrideAttrs {
           src = pkgs.fetchFromGitHub {
             owner = "nagy";
