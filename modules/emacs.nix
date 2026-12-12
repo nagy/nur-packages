@@ -25,13 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        ipfs-modes =
-          (flakes.emacs-ipfs-modes or (builtins.getFlake "github:nagy/emacs-ipfs-modes"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.default.override
-            {
-              emacs = self.emacs;
-            };
-
         openstack =
           (flakes.emacs-openstack-modes or (builtins.getFlake "github:nagy/emacs-openstack-modes"))
           .packages.${pkgs.stdenv.hostPlatform.system}.default.override
