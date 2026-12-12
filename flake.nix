@@ -44,14 +44,6 @@
     flake = false;
   };
 
-  # Inputs that modules used to fetch with builtins.getFlake.  Pinning them
-  # here keeps evaluation offline and lets the modules get one nixpkgs.
-  inputs.llm-agents = {
-    url = "github:numtide/llm-agents.nix";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
   inputs.bruvtab = {
     url = "github:pschmitt/bruvtab";
     inputs.nixpkgs.follows = "nixpkgs";
