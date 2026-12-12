@@ -25,13 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        map-extras =
-          (flakes.emacs-map-extras or (builtins.getFlake "github:nagy/emacs-map-extras"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.map-extras.override
-            {
-              emacs = self.emacs;
-            };
-
       }
       // (builtins.mapAttrs (_name: f: f self super) cfg.extraOverrides)
     )
