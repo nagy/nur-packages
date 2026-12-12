@@ -46,22 +46,12 @@
       };
       lib = pkgs.lib;
 
-      # Modules take these instead of calling builtins.getFlake.  Every
-      # input that this file does not use directly goes to the modules.
-      flakes = builtins.removeAttrs inputs [
-        "self"
-        "nixpkgs"
-        "flake-parts"
-        "treefmt-nix"
-        "nur"
-      ];
-
       # This repository registered as a repo inside the full NUR closure.
       nurPkgs = import nur.outPath {
         inherit pkgs;
         nurpkgs = pkgs;
         repoOverrides = {
-          nagy = import ./. { inherit pkgs flakes; };
+          nagy = import ./. { inherit pkgs; };
         };
       };
     in
@@ -92,7 +82,6 @@
             nixpkgs.lib.nixosSystem {
               inherit system;
               specialArgs = {
-                inherit flakes;
                 nur = nurPkgs;
               };
               modules = [
@@ -123,11 +112,7 @@
           # It carries lib, modules, python3Packages, emacsPackages,
           # my-build-env and the package sets that are not plain derivations.
           legacyPackages = import ./. {
-            inherit
-              pkgs
-              flakes
-              dot
-              ;
+            inherit pkgs dot;
             nur = nurPkgs;
           };
 
