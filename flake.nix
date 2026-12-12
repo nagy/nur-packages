@@ -42,7 +42,12 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs {
         inherit system;
-        config.allowUnfree = true;
+        config = {
+          allowUnfree = true;
+          # wikipedia-mcp pulls this in; nixpkgs marks it broken, and
+          # `nix flake check' refuses to evaluate a broken package.
+          problems.handlers."fastmcp-slim".broken = "warn";
+        };
       };
       lib = pkgs.lib;
 
