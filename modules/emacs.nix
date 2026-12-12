@@ -167,16 +167,6 @@ let
           allowSubstitutes = false;
         };
 
-        nixos =
-          (flakes.nixos-el or (builtins.getFlake "github:nagy/nixos.el"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.nixos.overrideAttrs
-            {
-              packageRequires = [
-                self.magit-section
-                self.nix-mode
-              ];
-            };
-
         naysayer-theme = super.naysayer-theme.overrideAttrs {
           # prevent warnings
           postPatch = ''
