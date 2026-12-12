@@ -78,6 +78,16 @@ packages
     }) (lib.filesystem.listFilesRecursive ./modules)
   );
 
+  # System configurations, discovered like modules/.  Each file is a
+  # function, so callers supply pkgs, nur, dot and flakes before importing
+  # it as a NixOS module.
+  configs = lib.listToAttrs (
+    map (x: {
+      name = lib.removeSuffix ".nix" (baseNameOf x);
+      value = x;
+    }) (lib.filesystem.listFilesRecursive ./configs)
+  );
+
   qemuImages = lib.recurseIntoAttrs (callPackage ./pkgs/qemu-images { });
 
   python3Packages = lib.recurseIntoAttrs (
