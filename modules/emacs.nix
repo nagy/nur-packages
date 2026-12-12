@@ -25,10 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        go-mod-ts-extras-mode =
-          (flakes.go-mod-ts-extras-mode or (builtins.getFlake "github:nagy/go-mod-ts-extras-mode"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.go-mod-ts-extras-mode;
-
         gguf =
           (flakes.gguf or (builtins.getFlake "github:nagy/gguf.el"))
           .packages.${pkgs.stdenv.hostPlatform.system}.gguf;
