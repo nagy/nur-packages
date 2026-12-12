@@ -25,10 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        gguf =
-          (flakes.gguf or (builtins.getFlake "github:nagy/gguf.el"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.gguf;
-
         crate =
           (flakes.crate or (builtins.getFlake "github:nagy/crate.el"))
           .packages.${pkgs.stdenv.hostPlatform.system}.crate;
