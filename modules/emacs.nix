@@ -25,10 +25,6 @@ let
       repo.emacsPackagesForScope self super
       // {
 
-        ron-ts-mode =
-          (flakes.emacs-ron-ts-mode or (builtins.getFlake "github:nagy/emacs-ron-ts-mode"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.ron-ts-mode;
-
         map-extras =
           (flakes.emacs-map-extras or (builtins.getFlake "github:nagy/emacs-map-extras"))
           .packages.${pkgs.stdenv.hostPlatform.system}.map-extras.override
