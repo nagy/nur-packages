@@ -54,6 +54,9 @@ packages
       ;
   };
 
+  # Hello-world build env: the smallest mkBuildEnv call.
+  my-sandbox-build-env = callPackage ./pkgs/my-sandbox-build-env.nix { inherit localModule nur; };
+
   # Extras
   lib = lib.foldr lib.mergeAttrs { } (
     map
