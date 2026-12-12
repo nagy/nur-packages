@@ -138,13 +138,6 @@ let
           allowSubstitutes = false;
         };
 
-        ctags-mode =
-          (flakes.emacs-ctags-mode or (builtins.getFlake "github:nagy/emacs-ctags-mode"))
-          .packages.${pkgs.stdenv.hostPlatform.system}.ctags-mode.overrideAttrs
-            {
-              packageRequires = [ self.magit-section ];
-            };
-
         memoize = super.memoize.overrideAttrs {
           src = pkgs.fetchFromGitHub {
             owner = "nagy";
