@@ -2,7 +2,6 @@
   config,
   pkgs,
   lib,
-  flakes ? { },
   ...
 }:
 
@@ -90,13 +89,13 @@ in
 
     nixpkgs.overlays = lib.mkIf cfg.useEmacsOverlay [
       (import (
-        flakes.emacs-overlay or (builtins.fetchTarball {
-          # updated 2026-11-30
+        builtins.fetchTarball {
+          # updated 2026-12-11
           # to update: curl -s https://api.github.com/repos/nix-community/emacs-overlay/commits/master | head -2
-          url = "https://github.com/nix-community/emacs-overlay/archive/e13c4a64f3fde141b3063e4a75ed8950c1c53745.tar.gz";
-          # Pinned, so pure evaluation works when the flake input is absent.
-          sha256 = "03cn3fsi6d8ma55ff6kp436cs4j3yrcr9950xbvp55i017592ln1";
-        })
+          url = "https://github.com/nix-community/emacs-overlay/archive/7e94718b98bb879cc0e5b27e8d7ee0c20ea71a40.tar.gz";
+          # Pinned, so pure evaluation works without a flake input.
+          sha256 = "0ka5naw77l0hy7ysjf1r2f5czlaglvwaix3mvy2n95vzkwdy4nsg";
+        }
       ))
     ];
 
