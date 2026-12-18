@@ -15,13 +15,6 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # Full NUR closure.  Flake callers get it without a NIX_PATH lookup.
-  inputs.nur = {
-    url = "github:nix-community/NUR";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.flake-parts.follows = "flake-parts";
-  };
-
   # Private dotfiles tree.  my-build-env needs it, and the tree is not a
   # flake, so it arrives as a plain source path.
   inputs.dot = {
@@ -34,7 +27,6 @@
       nixpkgs,
       flake-parts,
       treefmt-nix,
-      nur,
       dot,
       ...
     }:
@@ -50,15 +42,6 @@
         };
       };
       lib = pkgs.lib;
-
-      # This repository registered as a repo inside the full NUR closure.
-      nurPkgs = import nur.outPath {
-        inherit pkgs;
-        nurpkgs = pkgs;
-        repoOverrides = {
-          nagy = import ./. { inherit pkgs; };
-        };
-      };
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ treefmt-nix.flakeModule ];
@@ -86,13 +69,9 @@
             name: file:
             nixpkgs.lib.nixosSystem {
               inherit system;
-              specialArgs = {
-                nur = nurPkgs;
-              };
               modules = [
                 (import file {
                   inherit pkgs dot;
-                  nur = nurPkgs;
                 })
               ];
             }
@@ -118,7 +97,6 @@
           # my-build-env and the package sets that are not plain derivations.
           legacyPackages = import ./. {
             inherit pkgs dot;
-            nur = nurPkgs;
           };
 
           # The flake schema wants derivations only. Discover the packages
