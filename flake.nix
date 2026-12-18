@@ -48,7 +48,9 @@
       systems = [ system ];
 
       # `lib` is not a per-system output, so it lives outside perSystem.
-      flake.lib = import ./lib/nixos.nix { inherit pkgs; };
+      flake.lib = lib.foldr lib.mergeAttrs { } (
+        map (x: import x { inherit pkgs; }) (lib.filesystem.listFilesRecursive ./lib)
+      );
 
       # Modules are plain files, not directories with package.nix, so this
       # uses the same discovery as default.nix instead of
