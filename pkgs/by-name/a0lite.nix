@@ -3,6 +3,7 @@
   python3,
   fetchFromGitHub,
   nix-update-script,
+  versionCheckHook,
 }:
 
 python3.pkgs.buildPythonApplication (finalAttrs: {
@@ -30,6 +31,11 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
   pythonImportsCheck = [
     "a0lite"
   ];
+
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  versionCheckProgramArg = "/info";
+  versionCheckKeepEnvironment = [ "HOME" ];
+  doInstallCheck = true;
 
   passthru.updateScript = nix-update-script { };
 
