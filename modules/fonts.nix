@@ -46,6 +46,8 @@
     packages = [
       pkgs.ioskeley-mono.nf
       pkgs.iosevka-comfy.comfy
+      pkgs.ibm-plex.sans
+      pkgs.ibm-plex.mono
       pkgs.et-book # EtBembo https://edwardtufte.github.io/et-book/
       pkgs.noto-fonts
       pkgs.noto-fonts-monochrome-emoji
