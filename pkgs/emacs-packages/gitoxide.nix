@@ -5,8 +5,8 @@
   ...
 }:
 let
-  # updated 2026-12-22
-  upstream = builtins.getFlake "github:nagy/emacs-gitoxide/1e9918d3e1f37e3d97c4c6e88fd5294e7b99cd84";
+  # updated 2026-12-24
+  upstream = builtins.getFlake "github:nagy/emacs-gitoxide/012c154015edae52db88f1cbe2a11ff380aad572";
 in
 (mkEmacsPackage {
   inherit emacs;
