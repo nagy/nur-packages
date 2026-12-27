@@ -6,13 +6,15 @@
 # allocator, and SQLite. The wrapper also forces NEOMACS_DISABLE_WPE=1 as a
 # runtime guard.
 #
-# Pinned to upstream tag v0.0.23 (rev 709b45fdb4988738c4af893d6edf165e3b793fc4).
-# updated 2026-12-26
+# Pinned to nagy/neomacs main commit 987d23e338b3fbbfa95cc4517058ba0bfe68a6a6
+# (upstream main 4af8d9f9a4 plus XKB Hyper and IME commit modifier fixes),
+# built against nagy/neomacs-winit a552a0ea962d6853102884c051de862f32040abb.
+# updated 2026-12-27
 assert lib.assertMsg (
   pkgs.stdenv.hostPlatform.system == "x86_64-linux"
 ) "neomacs-custom-build supports x86_64-linux only";
 let
-  upstream = builtins.getFlake "github:eval-exec/neomacs/709b45fdb4988738c4af893d6edf165e3b793fc4";
+  upstream = builtins.getFlake "github:nagy/neomacs/987d23e338b3fbbfa95cc4517058ba0bfe68a6a6";
   source = upstream.outPath;
 
   rustToolchain = pkgs.symlinkJoin {
@@ -34,200 +36,6 @@ let
     cargoFeatures = [ ];
     videoBackend = "none";
   };
-
-  # Make the Hyper key work on X11/Wayland.  winit's `ModifiersState` has no
-  # Hyper bit: its xkb state reloads only Ctrl, Alt, Shift, CapsLock, Logo
-  # and NumLock, so XKB's Mod3/Hyper modifier never reaches the render
-  # thread, while GNU's X11 backend derives Hyper from the `Hyper_L`/
-  # `Hyper_R` keysym.  winit still delivers those keys as `NamedKey::Hyper`
-  # key events, so the patch tracks their press/release in `ModifierSides`,
-  # ORs the Hyper transport bit into `cook_modifiers` (restoring `H-` chords
-  # and carrying Hyper through policy cooking), and re-attaches the cooked
-  # modifiers on `Ime::Commit` because XIM/XCompose commits carry no
-  # modifier flags of their own (restoring `s-` and `H-` chords on composed
-  # characters such as the Multi_key clock symbol).
-  hyperKeyPatch = pkgs.writeText "neomacs-hyper-modifier.patch" ''
-    diff --git a/crates/neomacs-display-runtime/src/render_thread/modifier_sides.rs b/crates/neomacs-display-runtime/src/render_thread/modifier_sides.rs
-    index 80259449df..4ee8b7e8ef 100644
-    --- a/crates/neomacs-display-runtime/src/render_thread/modifier_sides.rs
-    +++ b/crates/neomacs-display-runtime/src/render_thread/modifier_sides.rs
-    @@ -66,12 +66,24 @@ pub(crate) enum TrackedModifier {
-         Control,
-     }
-     
-    +// Hyper is tracked outside the three policy families.  winit's
-    +// `ModifiersState` has no Hyper bit: its xkb state reloads only Ctrl, Alt,
-    +// Shift, CapsLock, Logo and NumLock, so XKB's Mod3/Hyper modifier never
-    +// leaves the toolkit, even though GNU's X11 backend derives the Hyper
-    +// modifier from the `Hyper_L`/`Hyper_R` keysym.  winit still delivers those
-    +// keys as `NamedKey::Hyper` key events, so the render thread records that
-    +// key's press and release and `cook_modifiers` adds the Hyper transport bit.
-    +// This restores `H-` chords, and also carries Hyper onto composed/IME
-    +// characters whose commit events carry no modifier state of their own.
-     /// Per-family side tracking for the whole keyboard.
-     #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
-     pub(super) struct ModifierSides {
-         command: FamilySides,
-         option: FamilySides,
-         control: FamilySides,
-    +    /// Press state of the `Hyper_L`/`Hyper_R` key, tracked from its own key
-    +    /// events because winit's `ModifiersState` has no equivalent flag.
-    +    hyper_down: bool,
-     }
-     
-     impl ModifierSides {
-    @@ -85,11 +97,22 @@ impl ModifierSides {
-             family.observe(side, down);
-         }
-     
-    +    /// Record the physical Hyper key's press or release.
-    +    pub(crate) fn observe_hyper(&mut self, down: bool) {
-    +        self.hyper_down = down;
-    +    }
-    +
-    +    /// Whether the tracked Hyper key is currently down.
-    +    pub(crate) fn hyper_down(&self) -> bool {
-    +        self.hyper_down
-    +    }
-    +
-         /// Forget every tracked side: the keyboard focus left the window.
-         pub(crate) fn reset(&mut self) {
-             self.command.reset();
-             self.option.reset();
-             self.control.reset();
-    +        self.hyper_down = false;
-         }
-     
-         /// The cooked per-family side facts for [`RawModifiers`].
-    diff --git a/crates/neomacs-display-runtime/src/render_thread/modifier_sides/tests/modifier_sides_test.rs b/crates/neomacs-display-runtime/src/render_thread/modifier_sides/tests/modifier_sides_test.rs
-    index 0d05b82b6b..f685d17b47 100644
-    --- a/crates/neomacs-display-runtime/src/render_thread/modifier_sides/tests/modifier_sides_test.rs
-    +++ b/crates/neomacs-display-runtime/src/render_thread/modifier_sides/tests/modifier_sides_test.rs
-    @@ -79,3 +79,16 @@ fn family_sides_default_is_unobserved() {
-         assert_eq!(family.sides(true), Some(ModifierSideState::Unknown));
-         assert_eq!(family.sides(false), None);
-     }
-    +
-    +#[test]
-    +fn hyper_key_tracks_press_and_resets_with_focus() {
-    +    let mut sides = ModifierSides::default();
-    +    assert!(!sides.hyper_down());
-    +    sides.observe_hyper(true);
-    +    assert!(sides.hyper_down());
-    +    sides.observe_hyper(false);
-    +    assert!(!sides.hyper_down());
-    +    sides.observe_hyper(true);
-    +    sides.reset();
-    +    assert!(!sides.hyper_down());
-    +}
-    diff --git a/crates/neomacs-display-runtime/src/render_thread/tests/modifier_policy_cooking_test.rs b/crates/neomacs-display-runtime/src/render_thread/tests/modifier_policy_cooking_test.rs
-    index f2a46ba98e..f9b410c1d6 100644
-    --- a/crates/neomacs-display-runtime/src/render_thread/tests/modifier_policy_cooking_test.rs
-    +++ b/crates/neomacs-display-runtime/src/render_thread/tests/modifier_policy_cooking_test.rs
-    @@ -143,6 +143,21 @@ fn side_tracking_feeds_the_policy() {
-         assert!(bits.get(TransportModifierBit::Meta));
-     }
-     
-    +/// Hyper has no winit `ModifiersState` bit: the tracked physical Hyper key
-    +/// must add the Hyper transport bit on top of the policy result, and focus
-    +/// reset must clear it.
-    +#[test]
-    +fn tracked_hyper_key_cooks_the_hyper_bit() {
-    +    let mut app = make_test_app();
-    +    app.modifier_sides.observe_hyper(true);
-    +    let bits = app.cook_modifiers(ModifierEventKind::Ordinary);
-    +    assert!(bits.get(TransportModifierBit::Hyper));
-    +    assert!(!bits.get(TransportModifierBit::Super));
-    +    app.modifier_sides.reset();
-    +    let bits = app.cook_modifiers(ModifierEventKind::Ordinary);
-    +    assert!(!bits.get(TransportModifierBit::Hyper));
-    +}
-    +
-     /// The mouse-kind cooking feeds `self.modifiers` (pointer, menus,
-     /// webviews), and policy-cooked alt/hyper count as command modifiers for
-     /// the committed-text gate (`src/nsterm.m:7318-7339`).
-    diff --git a/crates/neomacs-display-runtime/src/render_thread/window_events.rs b/crates/neomacs-display-runtime/src/render_thread/window_events.rs
-    index 75368676e3..068bedcc3d 100644
-    --- a/crates/neomacs-display-runtime/src/render_thread/window_events.rs
-    +++ b/crates/neomacs-display-runtime/src/render_thread/window_events.rs
-    @@ -2,11 +2,11 @@ use super::RenderApp;
-     use super::modifier_sides::{TrackedModifier, TrackedSide};
-     use super::state::effective_window_scale_factor;
-     use crate::thread_comm::InputEvent;
-    -use neomacs_display_protocol::{ModifierEventKind, TransportModifierBits};
-    +use neomacs_display_protocol::{ModifierEventKind, TransportModifierBit, TransportModifierBits};
-     use neovm_core::keyboard::FrontendKey;
-     use winit::event::{ElementState, KeyEvent, WindowEvent};
-     use winit::event_loop::ActiveEventLoop;
-    -use winit::keyboard::PhysicalKey;
-    +use winit::keyboard::{Key, NamedKey, PhysicalKey};
-     use winit::window::WindowId;
-     
-     impl RenderApp {
-    @@ -106,6 +106,12 @@ impl RenderApp {
-     
-         /// Cook the current raw modifier facts for one GNU event kind
-         /// (`EV_MODIFIERS2`, `src/nsterm.m:397-425`).
-    +    ///
-    +    /// The tracked Hyper key is ORed in after the policy result: winit
-    +    /// never reports XKB Mod3/Hyper in `ModifiersState`, so the physical
-    +    /// `Hyper_L`/`Hyper_R` key event tracked by `modifier_sides` is the
-    +    /// only input source for the Hyper transport bit.  Keeping it here also
-    +    /// carries Hyper onto composed characters sent by `Ime::Commit`.
-         pub(super) fn cook_modifiers(&self, kind: ModifierEventKind) -> TransportModifierBits {
-             let raw = self.modifier_sides.to_raw(
-                 self.modifier_state.shift_key(),
-    @@ -113,7 +119,11 @@ impl RenderApp {
-                 self.modifier_state.meta_key(),
-                 self.modifier_state.alt_key(),
-             );
-    -        self.modifier_policy.cook(raw, kind)
-    +        let mut bits = self.modifier_policy.cook(raw, kind);
-    +        if self.modifier_sides.hyper_down() {
-    +            bits.set(TransportModifierBit::Hyper);
-    +        }
-    +        bits
-         }
-     
-         /// The modifiers an Emacs key event travels with, cooked with the
-    @@ -473,6 +483,15 @@ impl RenderApp {
-                     // only place winit distinguishes left from right, and they
-                     // must be recorded before anything consumes the aggregate.
-                     self.track_modifier_key(physical_key, state == ElementState::Pressed);
-    +                // winit's xkb state drops Mod3/Hyper from `ModifiersState`,
-    +                // but its keymap still names `Hyper_L`/`Hyper_R` as
-    +                // `NamedKey::Hyper`; track that key's own press/release so
-    +                // `cook_modifiers` can supply the missing Hyper bit.
-    +                #[allow(deprecated)]
-    +                if matches!(&logical_key, Key::Named(NamedKey::Hyper)) {
-    +                    self.modifier_sides
-    +                        .observe_hyper(state == ElementState::Pressed);
-    +                }
-                     #[cfg(feature = "webview")]
-                     if let Some(target) = self.focused_webview {
-                         use winit::platform::scancode::PhysicalKeyExtScancode;
-    @@ -807,11 +826,19 @@ impl RenderApp {
-                         if let Some(window_state) = self.frame_windows.get_by_winit_mut(window_id) {
-                             let _ = window_state.render.clear_ime_preedit();
-                         }
-    +                    // XIM/XCompose commits are text-only window events:
-    +                    // winit delivers no modifier flags with them, but
-    +                    // libX11 preserves the final key's `xkey.state` on the
-    +                    // synthetic `keycode = 0` commit event, so the render
-    +                    // thread's cooked modifiers still describe the chord
-    +                    // the user held (Super for `s-⌚`, Hyper for `H-`).
-    +                    // Re-attach them instead of sending a bare character.
-    +                    let modifiers = self.cook_modifiers(ModifierEventKind::Ordinary).bits();
-                         for ch in text.chars() {
-                             if ch != '\0' {
-                                 self.comms.send_input(InputEvent::Key {
-                                     key: FrontendKey::Character(ch),
-    -                                modifiers: 0,
-    +                                modifiers,
-                                     pressed: true,
-                                     emacs_frame_id: self.keyboard_frame_for_window_event(window_id),
-                                 });
-  '';
   cargoBuildArgs =
     "-p neomacs --no-default-features "
     + "--features neomacs/jit,neomacs/platform-allocator,neomacs/sqlite";
@@ -279,7 +87,6 @@ craneLib.buildPackage (
     inherit cargoArtifacts;
 
     postPatch = ''
-      patch -p1 < ${hyperKeyPatch}
       substituteInPlace Cargo.toml \
         --replace-fail 'cargo-features = ["video", "webview"]' 'cargo-features = []' \
         --replace-fail 'video-backend = "linked-gstreamer"' 'video-backend = "none"'
