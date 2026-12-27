@@ -5,16 +5,16 @@
 # neo-term at compile time while keeping the Cranelift JIT, jemalloc allocator
 # and SQLite; its wrapper also forces NEOMACS_DISABLE_WPE=1 as a runtime guard.
 #
-# Pinned to nagy/neomacs main commit 0038f32f8aa6510e88ad53cc2286560c6cace728
-# (upstream main 4af8d9f9a4 plus XKB Hyper, IME commit modifiers and the
-# minimal build variant), built against nagy/neomacs-winit
-# a552a0ea962d6853102884c051de862f32040abb.
+# Pinned to nagy/neomacs main commit 42993643e9aa94f853e4ec472310a9056ce3f4e4
+# (upstream main 4af8d9f9a4 plus XKB Hyper, IME commit modifiers, the
+# minimal build variant and mouse-autoselect-window), built against
+# nagy/neomacs-winit c4efd1985dec74408aa13e19726e87ea9d6594d7.
 # updated 2026-12-27
 assert lib.assertMsg (
   pkgs.stdenv.hostPlatform.system == "x86_64-linux"
 ) "neomacs-custom-build supports x86_64-linux only";
 let
-  upstream = builtins.getFlake "github:nagy/neomacs/0038f32f8aa6510e88ad53cc2286560c6cace728";
+  upstream = builtins.getFlake "github:nagy/neomacs/42993643e9aa94f853e4ec472310a9056ce3f4e4";
   source = upstream.outPath;
   rustToolchain = pkgs.symlinkJoin {
     name = "rust-${pkgs.rustc.version}";
